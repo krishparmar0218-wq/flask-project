@@ -1,0 +1,14 @@
+# Sensitive files
+.env
+.env.*
+!.env.example
+secrets/
+
+# Python environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Generated reports
+trivy_report.json
