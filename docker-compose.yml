@@ -14,7 +14,7 @@ services:
       - frontend-net
 
   web:
-    image: kiziieeeee2/flask-project:v1.0
+    image: kiziieeeee2/flask-project:${IMAGE_TAG:-v1.0}
     container_name: flask-compose-app
     restart: unless-stopped
     expose:
@@ -23,7 +23,7 @@ services:
       DB_HOST: ${DB_HOST}
       DB_PORT: ${DB_PORT}
       DB_USER: ${DB_USER}
-     
+
       DB_NAME: ${DB_NAME}
     depends_on:
       mysql:
