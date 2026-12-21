@@ -18,7 +18,7 @@ def get_db_connection():
 
 @app.route("/")
 def home():
-    return "welcome to my devops project - version 1.1."
+    return "welcome to my devops project - version 1.2."
 
 
 @app.route("/health")
