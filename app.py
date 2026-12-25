@@ -1,10 +1,55 @@
 
 import os
 import mysql.connector
+import hmac
+from functools import wraps
 from flask import Flask, request
 
 app = Flask(__name__)
+def read_secret(name):
+    with open(f".run/secrets/{name}") as f:
+        return f.read().strip()
 
+def require_role(*allowed_roles):
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            auth_header = request.headers.get("Authorization", "")
+
+            scheme, _, token = auth_header.partition(" ")
+
+            if scheme.lower() != "bearer" or not token:
+                return {"error": "Authentication required"}, 401, {
+                    "WWW-Authenticate": "Bearer"
+                }
+
+            try:
+                viewer_token = read_secret("viewer_token")
+                admin_token = read_secret("admin_token")
+            except OSError:
+                return {"error": "Authentication unavailable"}, 503
+
+            if not viewer_token or not admin_token or viewer_token == admin_token:
+                return {"error": "Authentication unavailable"}, 503
+
+            if hmac.compare_digest(token.encode(), admin_token.encode()):
+                role = "admin"
+
+            elif hmac.compare_digest(token.encode(), viewer_token.encode()):
+                role = "viewer"
+
+            else:
+                return {"error": "Invalid token"}, 401, {
+                    "WWW-Authenticate": "Bearer"
+                }
+
+            if role not in allowed_roles:
+                return {"error": "Access forbidden"}, 403
+
+            return func(*args, **kwargs)
+
+        return wrapper
+    return decorator
 
 def get_db_connection():
     return mysql.connector.connect(
@@ -43,6 +88,7 @@ def db_test():
 
 
 @app.route("/students", methods=["POST"])
+@require_role("admin")
 def add_student():
     data = request.get_json()
 
@@ -77,6 +123,7 @@ def add_student():
 
 
 @app.route("/students", methods=["GET"])
+@require_role("viewer", "admin")
 def get_students():
     connection = None
     cursor = None
@@ -102,6 +149,7 @@ def get_students():
 
 
 @app.route("/students/<int:student_id>", methods=["PUT"])
+@require_role("admin")
 def update_student(student_id):
     data = request.get_json()
 
@@ -139,6 +187,7 @@ def update_student(student_id):
 
 
 @app.route("/students/<int:student_id>", methods=["DELETE"])
+@require_role("admin")
 def delete_student(student_id):
     connection = None
     cursor = None

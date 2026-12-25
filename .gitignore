@@ -13,3 +13,5 @@ __pycache__/
 # Generated reports
 trivy_report.json
 .pytest_cache/
+.previous-image-tag
+*~
