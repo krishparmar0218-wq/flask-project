@@ -1,0 +1,3 @@
+services:
+  web:
+    image: kiziieeeee2/flask-project:v1.1
