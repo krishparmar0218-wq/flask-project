@@ -16,7 +16,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: Install pip-audit
+        run: python -m pip install pip-audit==2.10.1
 
+      - name: Run SCA security scan
+        run: pip-audit -r requirements-dev.txt
       - name: Install dependencies
         run: |
           python -m pip install -r requirements-dev.txt
